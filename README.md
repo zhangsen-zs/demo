@@ -14,11 +14,24 @@ npm run dev
 ```
 src/
 ├── components/
-│   └── Sample.vue    # iframe 嵌入 + MessageSDK 连接
+│   ├── Sample.vue
+│   └── panels/
+│       ├── AccessPanel.vue   # 园区出入安全监控
+│       ├── ProductionPanel.vue # 产能检测
+│       ├── EnergyPanel.vue   # 能耗监测
+│       ├── AssetPanel.vue    # 资产管理
+│       ├── VideoPanel.vue    # 视频监控（假直播流）
+│       └── SafetyPanel.vue   # 安全检测&预警
+├── utils/
+│   └── mockData.js   # Mock 数据 + 轮询更新（4s）
 ├── App.vue
 ├── main.js
 └── style.css
 ```
+
+## 假直播流
+
+将 5 分钟内有人员或物品移动的视频文件命名为 `stream.mp4`，放入 `public/video/` 目录。未放置时使用默认演示视频。
 
 ## 配置说明
 
