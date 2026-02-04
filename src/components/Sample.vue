@@ -61,17 +61,21 @@ onMounted(() => {
     </div>
 
     <!-- 左侧面板 浮层 -->
-    <aside v-show="!hidePanels" class="sidebar left">
-      <AccessPanel />
-      <ProductionPanel />
-      <EnergyPanel />
+    <aside :class="['sidebar left', { collapsed: hidePanels }]">
+      <div class="sidebar-inner">
+        <AccessPanel />
+        <ProductionPanel />
+        <EnergyPanel />
+      </div>
     </aside>
 
     <!-- 右侧面板 浮层 -->
-    <aside v-show="!hidePanels" class="sidebar right">
-      <AssetPanel />
-      <VideoPanel />
-      <SafetyPanel />
+    <aside :class="['sidebar right', { collapsed: hidePanels }]">
+      <div class="sidebar-inner">
+        <AssetPanel />
+        <VideoPanel />
+        <SafetyPanel />
+      </div>
     </aside>
 
   </div>
@@ -166,8 +170,11 @@ onMounted(() => {
   bottom: 0;
   z-index: 5;
   width: 320px;
-  overflow-y: auto;
+  overflow: hidden;
   padding: 65px 14px 24px;
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.35s ease,
+    padding 0.4s ease;
 }
 
 .sidebar.left {
@@ -182,6 +189,21 @@ onMounted(() => {
   background: url('https://custom.3dnest.cn/ioc/dsm/assets/img/rightBg.png') no-repeat;
   background-size: 100% 100%;
   background-position: 0 0;
+}
+
+.sidebar.collapsed {
+  width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sidebar-inner {
+  width: 292px;
+  min-height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 /* 半透明毛玻璃面板容器 - 与参考图一致的深色半透明 */
