@@ -56,55 +56,76 @@ const activeTab = ref('personnel')
       <button :class="['tab', { active: activeTab === 'personnel' }]" @click="activeTab = 'personnel'">人员进出情况</button>
       <button :class="['tab', { active: activeTab === 'vehicle' }]" @click="activeTab = 'vehicle'">车辆进出情况</button>
     </div>
-    <div class="table-wrap">
-      <table v-if="activeTab === 'personnel'" class="data-table">
-        <thead>
-          <tr>
-            <th>时间</th>
-            <th>进出情况</th>
-            <th>职位</th>
-            <th>工号</th>
-            <th>姓名</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(row, i) in personnelList" :key="i">
-            <td>{{ row.time }}</td>
-            <td>
-              <span :class="['status-cell', row.status === '进' ? 'in' : 'out']">
-                <span class="status-icon">{{ row.status === '进' ? '→' : '←' }}</span>
-                {{ row.status }}
-              </span>
-            </td>
-            <td>{{ row.position }}</td>
-            <td>{{ row.empId }}</td>
-            <td>{{ row.name }}</td>
-          </tr>
-        </tbody>
-      </table>
-      <table v-else class="data-table">
-        <thead>
-          <tr>
-            <th>时间</th>
-            <th>进出情况</th>
-            <th>车牌</th>
-            <th>类型</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(row, i) in vehicleList" :key="i">
-            <td>{{ row.time }}</td>
-            <td>
-              <span :class="['status-cell', row.status === '进' ? 'in' : 'out']">
-                <span class="status-icon">{{ row.status === '进' ? '→' : '←' }}</span>
-                {{ row.status }}
-              </span>
-            </td>
-            <td>{{ row.plate }}</td>
-            <td>{{ row.type }}</td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="table-container">
+      <!-- 人员列表 -->
+      <template v-if="activeTab === 'personnel'">
+        <!-- 固定表头 -->
+        <table class="data-table header-table">
+          <thead>
+            <tr>
+              <th width="20%">时间</th>
+              <th width="20%">进出情况</th>
+              <th width="20%">职位</th>
+              <th width="20%">工号</th>
+              <th width="20%">姓名</th>
+            </tr>
+          </thead>
+        </table>
+        <!-- 滚动数据区域 -->
+        <div class="table-body-wrap">
+          <table class="data-table body-table">
+            <tbody>
+              <tr v-for="(row, i) in personnelList" :key="i">
+                <td width="20%">{{ row.time }}</td>
+                <td width="20%">
+                  <span :class="['status-cell', row.status === '进' ? 'in' : 'out']">
+                    <span class="status-icon">{{ row.status === '进' ? '→' : '←' }}</span>
+                    {{ row.status }}
+                  </span>
+                </td>
+                <td width="20%">{{ row.position }}</td>
+                <td width="22%">{{ row.empId }}</td>
+                <td width="20%">{{ row.name }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </template>
+
+      <!-- 车辆列表 -->
+      <template v-else>
+        <!-- 固定表头 -->
+        <table class="data-table header-table">
+          <thead>
+            <tr>
+              <th width="15%">时间</th>
+              <th width="20%">进出情况</th>
+              <th width="25%">车牌号</th>
+              <th width="20%">车辆类型</th>
+              <th width="20%">姓名</th>
+            </tr>
+          </thead>
+        </table>
+        <!-- 滚动数据区域 -->
+        <div class="table-body-wrap">
+          <table class="data-table body-table">
+            <tbody>
+              <tr v-for="(row, i) in vehicleList" :key="i">
+                <td width="15%" :title="row.time">{{ row.time }}</td>
+                <td width="20%">
+                  <span :class="['status-cell', row.status === '进' ? 'in' : 'out']">
+                    <span class="status-icon">{{ row.status === '进' ? '→' : '←' }}</span>
+                    {{ row.status }}
+                  </span>
+                </td>
+                <td width="25%" :title="row.plate">{{ row.plate }}</td>
+                <td width="20%" :title="row.type">{{ row.type }}</td>
+                <td width="20%" :title="row.name">{{ row.name }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </template>
     </div>
   </div>
 </template>
@@ -149,11 +170,13 @@ const activeTab = ref('personnel')
 .tabs {
   display: flex;
   padding: 0 14px;
-  margin-top: 8px;
+  /* margin-top: 8px; */
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 .tab {
-  padding: 8px 12px;
+  flex: 1;
+  text-align: center;
+  padding: 8px 0;
   font-size: 12px;
   border: none;
   background: transparent;
@@ -166,21 +189,28 @@ const activeTab = ref('personnel')
   color: #00d4ff;
   border-bottom-color: #00d4ff;
 }
-.table-wrap {
-  padding: 8px 14px 14px;
-  max-height: 120px;
+.table-container {
+  padding: 8px 8px 14px;
+}
+.table-body-wrap {
+  max-height: 75px;
   overflow-y: auto;
+  margin-top: -1px;
 }
 .data-table {
   width: 100%;
   font-size: 11px;
   border-collapse: collapse;
+  table-layout: fixed;
 }
 .data-table th,
 .data-table td {
   padding: 5px 6px;
   text-align: left;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .data-table th {
   color: rgba(255, 255, 255, 0.6);
@@ -188,6 +218,9 @@ const activeTab = ref('personnel')
 }
 .data-table td {
   color: rgba(255, 255, 255, 0.9);
+}
+.table-body-wrap::-webkit-scrollbar {
+  width: 4px;
 }
 .status-cell {
   display: inline-flex;

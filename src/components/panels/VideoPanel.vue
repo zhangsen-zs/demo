@@ -44,7 +44,7 @@ function onVideoError() {
   aspect-ratio: 16/9;
   background: rgba(0, 0, 0, 0.5);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  margin: 14px 14px 8px;
+  margin: 14px 8px 8px;
   overflow: hidden;
 }
 .video-player {
@@ -53,7 +53,7 @@ function onVideoError() {
   object-fit: cover;
 }
 .camera-list {
-  padding: 4px 14px 14px;
+  padding: 4px 8px 14px;
 }
 .camera-item {
   display: flex;

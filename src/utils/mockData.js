@@ -21,17 +21,20 @@ const accessStats = ref({
 })
 
 const personnelList = ref([
-  { time: '08:10', status: '出', position: '二厂管理', empId: 'ZQ34598', name: '里斯' },
+  { time: '08:10', status: '出', position: '二厂管理', empId: 'ZQ34598', name: '刘芳' },
   { time: '08:20', status: '进', position: '二厂管理', empId: 'ZQ34532', name: '文至远' },
   { time: '16:17', status: '进', position: '二厂', empId: 'ZQ34512', name: '世欣源' },
-  { time: '09:05', status: '出', position: '办公楼', empId: 'ZQ12003', name: '张三' },
-  { time: '10:30', status: '进', position: '厂区3', empId: 'ZQ45601', name: '李四' },
+  { time: '09:05', status: '出', position: '办公楼', empId: 'ZQ12003', name: '姜凌晶' },
+  { time: '10:30', status: '进', position: '厂区3', empId: 'ZQ45601', name: '尤伟洋' },
 ])
 
 const vehicleList = ref([
-  { time: '07:45', status: '进', plate: '京A12345', type: '员工车辆' },
-  { time: '08:12', status: '出', plate: '京B67890', type: '访客车辆' },
-  { time: '11:20', status: '进', plate: '京C11111', type: '物流车辆' },
+  { time: '15:48', status: '出', plate: 'D123293', type: '中型货车', name: '李涵涵' },
+  { time: '15:48', status: '进', plate: 'D123904', type: '中型货车', name: '尤伟洋' },
+  { time: '15:48', status: '出', plate: 'D123325', type: '中型货车', name: '姜凌晶' },
+  { time: '15:46', status: '进', plate: 'D123111', type: '小型货车', name: '张伟' },
+  { time: '15:45', status: '出', plate: 'D123222', type: '物流车', name: '王强' },
+  { time: '15:42', status: '进', plate: 'D123333', type: '访客车', name: '刘芳' },
 ])
 
 // 产能检测
@@ -43,7 +46,10 @@ const productionStats = ref({
 const productionList = ref([
   { area: '厂区2', time: '2026/02/04 09:00', volume: 478 },
   { area: '厂区3', time: '2026/02/04 10:00', volume: 120 },
-  { area: '厂区2', time: '2026/02/04 17:17', volume: 985 },
+  { area: '厂区2', time: '2026/02/04 17:17', volume: 785 },
+  { area: '厂区1', time: '2026/02/05 17:17', volume: 985 },
+  { area: '厂区2', time: '2026/02/04 17:18', volume: 457 },
+  { area: '厂区4', time: '2026/01/04 15:17', volume: 857 },
 ])
 
 // 能耗监测 - 折线图数据点
@@ -64,18 +70,40 @@ const energyData = ref({
   electricity: energyInit.electricity,
 })
 
-// 资产管理 - 层级结构
-const assetList = ref([
-  { name: '办公设备', children: ['多媒体显示屏', '会议桌', '会客沙发', '餐桌'] },
+// 资产管理 - 设备资产（层级结构）
+const equipmentAssetList = ref([
+  { name: '办公设备', children: ['多媒体显示屏', '会议桌', '会客沙发', '餐桌', '投影仪', '音响系统', '打印机', '扫描仪'] },
+  { name: '车间设备', children: ['摄像头设备', 'POT设备', 'HT设备', 'YIZ设备', '数控机床', '冲压机', '焊接设备', '传送带'] },
+  { name: '新能源发电储能', children: ['磷酸铁锂电池A', '微电网储能', '光伏逆变器', '风力发电机组'] },
+  { name: '安防设备', children: ['门禁系统', '监控摄像头', '消防报警器', '烟感探测器'] },
+  { name: '配电设备', children: ['高压柜', '低压柜', '变压器', 'UPS电源'] },
+])
+
+// 资产管理 - 楼宇资产（层级结构）
+const buildingAssetList = ref([
+  { name: '工厂园区', children: ['厂房1', '厂房2', '厂房3', '厂房4', '厂房5', '仓库A', '仓库B'] },
+  { name: '办公楼', children: ['1F大厅', '2F研发部', '3F行政部', '4F会议室', '5F休息区', '24F', '30F'] },
+  { name: '配套设施', children: ['地下车库', '食堂', '宿舍楼', '健身房', '医务室'] },
+  { name: '室外区域', children: ['厂区道路', '绿化带', '停车场', '装卸区'] },
 ])
 
 // 安全预警
 const safetyList = ref([
   { deviceId: 'CV-05115', deviceName: '电压检测', status: '异常' },
   { deviceId: 'CV-05126', deviceName: '温湿度监测A', status: '正常' },
-  { deviceId: 'CV-05126', deviceName: '烟雾监测', status: '异常' },
-  { deviceId: 'CV-05126', deviceName: '烟雾监测B', status: '异常' },
-  { deviceId: 'CV_06001', deviceName: '设备运行监', status: '异常' },
+  { deviceId: 'CV-05127', deviceName: '烟雾监测A', status: '异常' },
+  { deviceId: 'CV-05128', deviceName: '烟雾监测B', status: '异常' },
+  { deviceId: 'CV-06001', deviceName: '设备运行监', status: '异常' },
+  { deviceId: 'CV-06002', deviceName: '红外入侵', status: '正常' },
+  { deviceId: 'CV-06003', deviceName: '门禁状态', status: '正常' },
+  { deviceId: 'CV-06004', deviceName: '水浸监测', status: '异常' },
+  { deviceId: 'CV-06005', deviceName: '气体检测', status: '正常' },
+  { deviceId: 'CV-06006', deviceName: '振动监测', status: '正常' },
+  { deviceId: 'CV-06007', deviceName: '噪音监测', status: '异常' },
+  { deviceId: 'CV-06008', deviceName: '粉尘监测', status: '正常' },
+  { deviceId: 'CV-06009', deviceName: '光照监测', status: '正常' },
+  { deviceId: 'CV-06010', deviceName: '气压监测', status: '正常' },
+  { deviceId: 'CV-06011', deviceName: '流量监测', status: '异常' },
 ])
 
 const names = ['王五', '赵六', '孙七', '周八', '唐瑞堂', '华佳毅', '滕文杰', '李四风', '达格河']
@@ -174,7 +202,8 @@ export function useMockData() {
     productionStats,
     productionList,
     energyData,
-    assetList,
+    equipmentAssetList,
+    buildingAssetList,
     safetyList,
   }
 }

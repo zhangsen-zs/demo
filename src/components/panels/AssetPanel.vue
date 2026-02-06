@@ -1,10 +1,11 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useMockData } from '../../utils/mockData'
 import PanelHeader from './PanelHeader.vue'
 
-const { assetList } = useMockData()
+const { equipmentAssetList, buildingAssetList } = useMockData()
 const activeTab = ref('equipment')
+const currentList = computed(() => activeTab.value === 'equipment' ? equipmentAssetList.value : buildingAssetList.value)
 </script>
 
 <template>
@@ -15,7 +16,7 @@ const activeTab = ref('equipment')
       <button :class="['tab', { active: activeTab === 'building' }]" @click="activeTab = 'building'">楼宇资产</button>
     </div>
     <div class="list-wrap">
-      <div v-for="(item, i) in assetList" :key="i" class="asset-group">
+      <div v-for="(item, i) in currentList" :key="i" class="asset-group">
         <div class="asset-parent">
           <span class="parent-name">{{ item.name }}</span>
           <span class="parent-arrow">▲</span>
@@ -54,7 +55,9 @@ const activeTab = ref('equipment')
   border-radius: 4px 4px 0 0;
 }
 .list-wrap {
-  padding: 10px 14px 14px;
+  padding: 10px 8px 14px;
+  max-height: 200px;
+  overflow-y: auto;
 }
 .asset-group {
   margin-bottom: 4px;

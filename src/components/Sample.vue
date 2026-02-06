@@ -10,6 +10,25 @@ import SafetyPanel from './panels/SafetyPanel.vue'
 const connectStatus = ref('未连接')
 const workStatus = ref('作品加载中...')
 const hidePanels = ref(false)
+const toastMsg = ref('')
+const showToast = ref(false)
+
+const showToastMessage = (msg) => {
+  toastMsg.value = msg
+  showToast.value = true
+  setTimeout(() => {
+    showToast.value = false
+  }, 2000)
+}
+
+const copyToClipboard = async (text) => {
+  try {
+    await navigator.clipboard.writeText(text)
+    showToastMessage('复制成功')
+  } catch (err) {
+    console.error('复制失败:', err)
+  }
+}
 
 const TARGET_ORIGIN = 'https://www.3dnest.cn'
 const IFRAME_SRC = 'https://www.3dnest.cn/qverse/work/HaVv0KLK7fi?appKey=j8k3d5r7s2m4b9n1v6x8p5q2z'
@@ -56,7 +75,15 @@ onMounted(() => {
       </div>
       <div class="top-right">
         <button class="btn-top" @click="hidePanels = !hidePanels">{{ hidePanels ? '显示面板' : '隐藏面板' }}</button>
-        <button class="btn-top">联系我们</button>
+        <div class="contact-wrapper">
+          <button class="btn-top">联系我们</button>
+          <div class="contact-tooltip">
+            <span>联系电话：400-779-7900</span>
+            <div class="copy-icon" @click="copyToClipboard('400-779-7900')" title="复制">
+              <svg viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path d="M720 192h-544A80.096 80.096 0 0 0 96 272v608C96 924.128 131.904 960 176 960h544c44.128 0 80-35.872 80-80V272c0-44.128-35.872-80-80-80z m16 688c0 8.8-7.2 16-16 16h-544a16.032 16.032 0 0 1-16-16V272c0-8.8 7.2-16 16-16h544c8.8 0 16 7.2 16 16v608z" fill="#ffffff"></path><path d="M848 64h-544a32 32 0 0 0 0 64h544a16.032 16.032 0 0 1 16 16v608a32 32 0 1 0 64 0V144c0-44.128-35.872-80-80-80z" fill="#ffffff"></path></svg>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -77,6 +104,11 @@ onMounted(() => {
         <SafetyPanel />
       </div>
     </aside>
+
+    <!-- 消息提示 -->
+    <div class="toast-message" :class="{ show: showToast }">
+      {{ toastMsg }}
+    </div>
 
   </div>
 </template>
@@ -169,9 +201,9 @@ onMounted(() => {
   top: 0;
   bottom: 0;
   z-index: 5;
-  width: 320px;
+  width: 340px;
   overflow: hidden;
-  padding: 65px 14px 24px;
+  padding: 65px 10px 40px;
   transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1),
     opacity 0.35s ease,
     padding 0.4s ease;
@@ -200,7 +232,7 @@ onMounted(() => {
 }
 
 .sidebar-inner {
-  width: 292px;
+  width: 320px;
   min-height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
@@ -219,6 +251,87 @@ onMounted(() => {
 .sidebar.left :deep(.panel:last-child),
 .sidebar.right :deep(.panel:last-child) {
   margin-bottom: 0;
+}
+
+.contact-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.contact-tooltip {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: rgba(43, 82, 128, 0.9);
+  border-radius: 4px;
+  color: #fff;
+  font-size: 14px;
+  white-space: nowrap;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  z-index: 100;
+}
+
+.contact-wrapper:hover .contact-tooltip {
+  display: flex;
+}
+
+.contact-tooltip::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  right: 20px;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-bottom: 6px solid rgba(43, 82, 128, 0.9);
+}
+
+.contact-tooltip::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 0;
+  width: 100%;
+  height: 12px;
+  background: transparent;
+}
+
+.copy-icon {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  opacity: 0.8;
+  transition: opacity 0.2s;
+}
+
+.copy-icon:hover {
+  opacity: 1;
+}
+
+.toast-message {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-size: 14px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  z-index: 9999;
+}
+
+.toast-message.show {
+  opacity: 1;
 }
 
 </style>

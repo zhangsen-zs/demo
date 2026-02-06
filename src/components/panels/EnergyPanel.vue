@@ -1,17 +1,22 @@
 <script setup>
-import { computed } from 'vue'
+import { ref, computed } from 'vue'
 import { useMockData } from '../../utils/mockData'
 import PanelHeader from './PanelHeader.vue'
 
 const { energyData } = useMockData()
+const showWater = ref(true)
+const showElectricity = ref(true)
 
 const chartWidth = 260
 const chartHeight = 90
-const padding = { top: 5, right: 5, bottom: 20, left: 28 }
+const padding = { top: 10, right: 5, bottom: 20, left: 28 }
 
-const maxVal = computed(() =>
-  Math.max(...energyData.value.water, ...energyData.value.electricity, 60)
-)
+const maxVal = computed(() => {
+  const water = showWater.value ? energyData.value.water : []
+  const electricity = showElectricity.value ? energyData.value.electricity : []
+  const all = [...water, ...electricity]
+  return all.length ? Math.max(...all, 60) : 60
+})
 
 function toPath(values) {
   const w = chartWidth - padding.left - padding.right
@@ -66,8 +71,20 @@ const electricityAreaPath = computed(() => toAreaPath(energyData.value.electrici
     <PanelHeader title="能耗监测" />
     <div class="chart-wrap">
       <div class="legend">
-        <span class="legend-item"><i class="dot water"></i>用水量</span>
-        <span class="legend-item"><i class="dot electricity"></i>用电量</span>
+        <span
+          class="legend-item"
+          :class="{ inactive: !showWater }"
+          @click="showWater = !showWater"
+        >
+          <i class="dot water"></i>用水量
+        </span>
+        <span
+          class="legend-item"
+          :class="{ inactive: !showElectricity }"
+          @click="showElectricity = !showElectricity"
+        >
+          <i class="dot electricity"></i>用电量
+        </span>
       </div>
       <svg :viewBox="`0 0 ${chartWidth} ${chartHeight}`" class="chart-svg" preserveAspectRatio="xMidYMid meet">
         <!-- Y 网格线 -->
@@ -83,15 +100,16 @@ const electricityAreaPath = computed(() => toAreaPath(energyData.value.electrici
           :x="padding.left - 6"
           :y="padding.top + (chartHeight - padding.top - padding.bottom) * (i - 1) / 6"
           class="y-label"
+          dominant-baseline="middle"
         >{{ Math.round(maxVal * (1 - (i - 1) / 6)) }}</text>
         <!-- 用水量填充 -->
-        <path :d="waterAreaPath" class="area water-area" />
+        <path v-show="showWater" :d="waterAreaPath" class="area water-area" />
         <!-- 用电量填充 -->
-        <path :d="electricityAreaPath" class="area electricity-area" />
+        <path v-show="showElectricity" :d="electricityAreaPath" class="area electricity-area" />
         <!-- 用水量线 -->
-        <path :d="waterPath" class="line water-line" fill="none" stroke-width="1.5" />
+        <path v-show="showWater" :d="waterPath" class="line water-line" fill="none" stroke-width="1.5" />
         <!-- 用电量线 -->
-        <path :d="electricityPath" class="line electricity-line" fill="none" stroke-width="1.5" />
+        <path v-show="showElectricity" :d="electricityPath" class="line electricity-line" fill="none" stroke-width="1.5" />
       </svg>
     </div>
   </div>
@@ -99,14 +117,26 @@ const electricityAreaPath = computed(() => toAreaPath(energyData.value.electrici
 
 <style scoped>
 .chart-wrap {
-  padding: 14px 14px 14px;
+  padding: 0px 14px;
 }
 .legend {
   display: flex;
+  justify-content: flex-end;
   gap: 16px;
-  margin-bottom: 6px;
+  margin-bottom: 26px;
   font-size: 11px;
   color: rgba(255, 255, 255, 0.7);
+}
+.legend-item {
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.2s;
+}
+.legend-item:hover {
+  opacity: 0.9;
+}
+.legend-item.inactive {
+  opacity: 0.4;
 }
 .dot {
   display: inline-block;
